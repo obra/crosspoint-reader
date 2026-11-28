@@ -112,11 +112,20 @@ class HalDisplay {
   // baseline before the next differential update (the tiled grayscale cleanup
   // does). Panels without deferral fall back to a blocking refresh.
   void displayBufferAsync(RefreshMode mode = RefreshMode::FAST_REFRESH);
+  // Non-blocking refresh with a redraw-safe copy: like displayBufferAsync,
+  // but the caller may compose the next frame into the framebuffer right
+  // away (the SDK keeps the submitted pixels and diffs against them).
+  // Panels that cannot keep a redraw-safe copy of the frame fall back to a
+  // blocking refresh.
+  void displayBufferAsyncWithShadow(RefreshMode mode = RefreshMode::FAST_REFRESH);
   // Block until a pending deferred refresh completes (no-op when none is).
   void waitRefreshComplete();
   // True when displayBufferAsync() genuinely overlaps (panel driver defers);
   // false where it falls back to a blocking refresh.
   bool supportsAsyncRefresh() const;
+  // True when displayBufferAsyncWithShadow genuinely overlaps and the
+  // redraw-safe storage is available (or allocatable in PSRAM).
+  bool supportsAsyncShadowRefresh() const { return einkDisplay.supportsAsyncShadowRefresh(); }
 
   // Output polarity. The framebuffer remains in normal polarity; inversion is
   // applied by the display driver while sending it to the panel.

@@ -2607,6 +2607,20 @@ void GfxRenderer::displayBufferAsync(HalDisplay::RefreshMode refreshMode) const 
   display.displayBufferAsync(refreshMode);
 }
 
+void GfxRenderer::displayBufferAsyncWithShadow(HalDisplay::RefreshMode refreshMode) const {
+  refreshMode = applyPromotedRefresh(refreshMode);
+#if CROSSPOINT_GRAY_UI
+  if (grayFrameActive_ && displayGrayFrame(refreshMode, /*asyncOk=*/true)) return;
+#endif
+  // Same fadingFix fallback as displayBufferAsync: the async paths have no
+  // turn-off-screen hook.
+  if (fadingFix) {
+    display.displayBuffer(refreshMode, fadingFix);
+    return;
+  }
+  display.displayBufferAsyncWithShadow(refreshMode);
+}
+
 void GfxRenderer::waitRefreshComplete() const { display.waitRefreshComplete(); }
 
 bool GfxRenderer::supportsAsyncRefresh() const { return !fadingFix && display.supportsAsyncRefresh(); }

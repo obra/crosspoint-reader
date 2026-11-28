@@ -336,6 +336,11 @@ class GfxRenderer {
   // a blocking refresh when fadingFix is enabled or the panel lacks deferral
   // support. See HalDisplay::displayBufferAsync for the baseline contract.
   void displayBufferAsync(HalDisplay::RefreshMode refreshMode = HalDisplay::FAST_REFRESH) const;
+  // Submit a frame whose pixels stay valid while the caller draws the next
+  // screen: the display keeps a redraw-safe copy and diffs against it.
+  // Falls back to a blocking refresh where unsupported.
+  void displayBufferAsyncWithShadow(HalDisplay::RefreshMode refreshMode) const;
+  bool supportsAsyncShadowRefresh() const { return !fadingFix && display.supportsAsyncShadowRefresh(); }
   void waitRefreshComplete() const;
   // True when displayBufferAsync() genuinely overlaps: panel defers and
   // fadingFix isn't forcing the blocking path. Callers can skip overlap

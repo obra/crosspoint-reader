@@ -600,9 +600,11 @@ bool FileBrowserActivity::handleButtons() {
   return false;
 }
 
-void FileBrowserActivity::render(RenderLock&& lock) {
+void FileBrowserActivity::render(RenderLock&&) {
   if (optionPopup.processRender(renderer, mappedInput)) return;
-  UiListActivity::render(std::move(lock));
+  // Deferral targets the book list, where users spend time; the transient
+  // firmware picker keeps the simple blocking path.
+  renderList(mode == Mode::Books);
 }
 
 std::string getFileExtension(const std::string& filename) {
