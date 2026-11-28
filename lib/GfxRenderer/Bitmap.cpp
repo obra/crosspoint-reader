@@ -88,6 +88,13 @@ const char* Bitmap::errorToString(BmpReaderError err) {
 
 BmpReaderError Bitmap::parseHeaders() {
   rowWindow_.invalidate();  // this parse seeks the file; the window no longer matches it
+  // Any ditherer left from a previous file must go before this parse decides
+  // anything: the read path keys off the raw pointers, and a row buffer sized
+  // for the old width would overflow on this one.
+  delete atkinsonDitherer;
+  atkinsonDitherer = nullptr;
+  delete fsDitherer;
+  fsDitherer = nullptr;
   if (!file) return BmpReaderError::FileInvalid;
   if (!file.seek(baseOffset)) return BmpReaderError::SeekStartFailed;
 
