@@ -853,7 +853,7 @@ void GfxRenderer::recordBitmapGray(const Bitmap& bitmap, const int x, const int 
   }
 }
 
-bool GfxRenderer::displayGrayFrame(const HalDisplay::RefreshMode refreshMode) const {
+bool GfxRenderer::displayGrayFrame(const HalDisplay::RefreshMode refreshMode, const bool asyncOk) const {
 #if CROSSPOINT_GRAY_UI_FULL_TONE
   const auto shown = [](const uint8_t ink) { return ink; };
 #else
@@ -890,7 +890,9 @@ bool GfxRenderer::displayGrayFrame(const HalDisplay::RefreshMode refreshMode) co
     }
   }
   // FAST drives the pixels that changed; the cleanup modes drive every pixel.
-  return display.displayGray16Image(grayImage_, refreshMode == HalDisplay::FAST_REFRESH);
+  const bool fast = refreshMode == HalDisplay::FAST_REFRESH;
+  return asyncOk && display.supportsAsyncRefresh() ? display.displayGray16ImageAsync(grayImage_, fast)
+                                                   : display.displayGray16Image(grayImage_, fast);
 }
 
 bool GfxRenderer::displayGray16Bitmap(const Bitmap& bitmap, int x, int y, int maxWidth, int maxHeight,
@@ -2538,7 +2540,7 @@ void GfxRenderer::displayBuffer(HalDisplay::RefreshMode refreshMode) const {
 void GfxRenderer::displayBufferAsync(HalDisplay::RefreshMode refreshMode) const {
   refreshMode = applyPromotedRefresh(refreshMode);
 #if CROSSPOINT_GRAY_UI
-  if (grayFrameActive_ && displayGrayFrame(refreshMode)) return;
+  if (grayFrameActive_ && displayGrayFrame(refreshMode, /*asyncOk=*/true)) return;
 #endif
   // The async path has no turn-off-screen hook, which the sunlight fading fix
   // relies on; keep those users on the blocking path.
