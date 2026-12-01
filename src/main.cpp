@@ -714,7 +714,7 @@ void setup() {
   // Unless the power key is held, sleep again now: before the rest of setup, so
   // a short press is still down, and without repeating the power-off pulses.
   if (BoardConfig::isMetalioEInk4Plus() && esp_reset_reason() == ESP_RST_DEEPSLEEP &&
-      !freeink::metalioplus::powerKeyHeld()) {
+      !freeink::metalio_plus::powerKeyPressed()) {
     powerManager.sleepOnExpanderKey();
   }
 #endif

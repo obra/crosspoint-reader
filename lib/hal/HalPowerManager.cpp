@@ -89,15 +89,15 @@ void HalPowerManager::setPowerSaving(bool enabled) {
 #if FREEINK_DEVICE_METALIO_EINK4_PLUS
 void HalPowerManager::sleepOnExpanderKey() const {
   // A sleep with no valid wake source could only end with a reset.
-  if (esp_sleep_is_valid_wakeup_gpio(freeink::metalioplus::EXPANDER_INT_GPIO) &&
-      freeink::metalioplus::prepareKeyWake()) {
+  if (esp_sleep_is_valid_wakeup_gpio(freeink::metalio_plus::EXPANDER_INT_GPIO) &&
+      freeink::metalio_plus::prepareWakeOnPowerKey()) {
     // armWakeOnPins keeps the RTC domain's pull-up on GPIO2 through the sleep
     // (the board also has an external one).
-    freeink::PowerManager::armWakeOnPins(1ULL << freeink::metalioplus::EXPANDER_INT_GPIO, true);
+    freeink::PowerManager::armWakeOnPins(1ULL << freeink::metalio_plus::EXPANDER_INT_GPIO, true);
     freeink::PowerManager::deepSleep();
   }
   setCpuFrequencyMhz(LOW_POWER_FREQ);
-  freeink::metalioplus::waitForPowerKeyThenRestart();
+  freeink::metalio_plus::waitForPowerKeyThenRestart();
 }
 #endif
 
@@ -181,8 +181,8 @@ void HalPowerManager::startDeepSleep(HalGPIO& gpio, const bool wakeOnHeldButton)
   // respond: try once more, then fall back to a key-wake deep sleep. The light
   // goes off first because that fallback can end up staying awake.
   Frontlight.setOn(false);
-  freeink::metalioplus::powerOff();
-  freeink::metalioplus::powerOff();
+  freeink::metalio_plus::powerOff();
+  freeink::metalio_plus::powerOff();
   sleepOnExpanderKey();
 #endif
 
